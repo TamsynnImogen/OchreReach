@@ -1,0 +1,448 @@
+{
+  "materials": [
+    {
+      "id": "ochre:air",
+      "name": "Air",
+      "rgb": 0
+    },
+    {
+      "id": "ochre:water",
+      "name": "River",
+      "rgb": 3775653
+    },
+    {
+      "id": "ochre:tuft",
+      "name": "Grass",
+      "rgb": 9746499
+    },
+    {
+      "id": "ochre:poppy",
+      "name": "Poppy",
+      "rgb": 15951666
+    },
+    {
+      "id": "ochre:lupine",
+      "name": "Lupine",
+      "rgb": 9802474
+    },
+    {
+      "id": "ochre:sunflower",
+      "name": "Sunburst",
+      "rgb": 16762161
+    },
+    {
+      "id": "ochre:grass",
+      "name": "Meadow",
+      "rgb": 9550153,
+      "best": "Dig",
+      "hardness": 0.9
+    },
+    {
+      "id": "ochre:loam",
+      "name": "Earth",
+      "rgb": 9462083,
+      "best": "Dig",
+      "hardness": 0.72
+    },
+    {
+      "id": "ochre:sand",
+      "name": "River sand",
+      "rgb": 15978123,
+      "best": "Dig",
+      "hardness": 0.54
+    },
+    {
+      "id": "ochre:pine",
+      "name": "Pine",
+      "rgb": 7422506,
+      "best": "Chop",
+      "hardness": 2.3
+    },
+    {
+      "id": "ochre:needles",
+      "name": "Pine needles",
+      "rgb": 2650458,
+      "best": "Chop",
+      "hardness": 0.36
+    },
+    {
+      "id": "ochre:birch",
+      "name": "Aspen",
+      "rgb": 14929835,
+      "best": "Chop",
+      "hardness": 1.9
+    },
+    {
+      "id": "ochre:gold",
+      "name": "Aspen leaves",
+      "rgb": 15183149,
+      "best": "Chop",
+      "hardness": 0.36
+    },
+    {
+      "id": "ochre:kaibab",
+      "name": "Kaibab",
+      "rgb": 15259832,
+      "base": 32,
+      "age": 270,
+      "rock": "Limestone",
+      "best": "Pick",
+      "hardness": 3.1,
+      "required": 2
+    },
+    {
+      "id": "ochre:toroweap",
+      "name": "Toroweap",
+      "rgb": 12883321,
+      "base": 28,
+      "age": 275,
+      "rock": "Gypsum & sandstone",
+      "best": "Pick",
+      "hardness": 1.9,
+      "required": 1
+    },
+    {
+      "id": "ochre:coconino",
+      "name": "Coconino",
+      "rgb": 16765847,
+      "base": 21,
+      "age": 280,
+      "rock": "Dune sandstone",
+      "best": "Pick",
+      "hardness": 2.4,
+      "required": 1
+    },
+    {
+      "id": "ochre:hermit",
+      "name": "Hermit",
+      "rgb": 12015161,
+      "base": 16,
+      "age": 285,
+      "rock": "Siltstone",
+      "best": "Pick",
+      "hardness": 1.45,
+      "required": 1
+    },
+    {
+      "id": "ochre:supai",
+      "name": "Supai",
+      "rgb": 14447683,
+      "base": 7,
+      "age": 290,
+      "rock": "Esplanade sandstone",
+      "best": "Pick",
+      "hardness": 2.1,
+      "required": 1
+    },
+    {
+      "id": "ochre:redwall",
+      "name": "Redwall",
+      "rgb": 9982018,
+      "base": 0,
+      "age": 340,
+      "rock": "Iron-stained limestone",
+      "best": "Pick",
+      "hardness": 3.6,
+      "required": 2
+    },
+    {
+      "id": "ochre:muav",
+      "name": "Muav",
+      "rgb": 9804693,
+      "base": -6,
+      "age": 504,
+      "rock": "Limestone",
+      "best": "Pick",
+      "hardness": 3.25,
+      "required": 2
+    },
+    {
+      "id": "ochre:angel",
+      "name": "Bright Angel",
+      "rgb": 7571584,
+      "base": -12,
+      "age": 506,
+      "rock": "Shale",
+      "best": "Pick",
+      "hardness": 1.3,
+      "required": 1
+    },
+    {
+      "id": "ochre:tapeats",
+      "name": "Tapeats",
+      "rgb": 12879450,
+      "base": -18,
+      "age": 508,
+      "rock": "Coarse sandstone",
+      "best": "Pick",
+      "hardness": 3.4,
+      "required": 2
+    },
+    {
+      "id": "ochre:vishnu",
+      "name": "Vishnu",
+      "rgb": 5326937,
+      "base": -10000000,
+      "age": 1750,
+      "rock": "Schist",
+      "best": "Pick",
+      "hardness": 5.8,
+      "required": 3
+    },
+    {
+      "id": "ochre:planks",
+      "name": "Timber boards",
+      "rgb": 12879953,
+      "best": "Chop",
+      "hardness": 1.55
+    },
+    {
+      "id": "ochre:bricks",
+      "name": "Stone brick",
+      "rgb": 12692624,
+      "best": "Pick",
+      "hardness": 2.7,
+      "required": 1
+    },
+    {
+      "id": "ochre:wood_pick",
+      "name": "Wood pick",
+      "rgb": 15251316,
+      "tool": "Pick",
+      "tier": 1,
+      "uses": 56,
+      "speed": 1.7
+    },
+    {
+      "id": "ochre:stone_pick",
+      "name": "Stone pick",
+      "rgb": 13095885,
+      "tool": "Pick",
+      "tier": 2,
+      "uses": 140,
+      "speed": 3.1
+    },
+    {
+      "id": "ochre:shard_pick",
+      "name": "Shard pick",
+      "rgb": 5694939,
+      "tool": "Pick",
+      "tier": 3,
+      "uses": 320,
+      "speed": 5.2
+    },
+    {
+      "id": "ochre:axe",
+      "name": "Axe",
+      "rgb": 12699849,
+      "tool": "Chop",
+      "tier": 1,
+      "uses": 96,
+      "speed": 3.8
+    },
+    {
+      "id": "ochre:spade",
+      "name": "Spade",
+      "rgb": 9947340,
+      "tool": "Dig",
+      "tier": 1,
+      "uses": 112,
+      "speed": 3.25
+    },
+    {
+      "id": "ochre:hoe",
+      "name": "Hoe",
+      "rgb": 14792825,
+      "tool": "Till",
+      "tier": 1,
+      "uses": 100,
+      "speed": 2.0
+    },
+    {
+      "id": "ochre:radish_seed",
+      "name": "Radish seed",
+      "rgb": 16225681
+    },
+    {
+      "id": "ochre:barley_seed",
+      "name": "Barley seed",
+      "rgb": 14990172
+    },
+    {
+      "id": "ochre:radish",
+      "name": "Radish",
+      "rgb": 15746904
+    },
+    {
+      "id": "ochre:barley",
+      "name": "Barley",
+      "rgb": 16762440
+    },
+    {
+      "id": "ochre:stew",
+      "name": "Field stew",
+      "rgb": 15176770
+    },
+    {
+      "id": "ochre:shard",
+      "name": "Shard",
+      "rgb": 4386266
+    },
+    {
+      "id": "ochre:field",
+      "name": "Tilled soil",
+      "rgb": 6503467,
+      "best": "Dig",
+      "hardness": 0.63
+    },
+    {
+      "id": "ochre:sprout",
+      "name": "Radish",
+      "rgb": 8830018
+    },
+    {
+      "id": "ochre:leaves",
+      "name": "Radish",
+      "rgb": 8307268
+    },
+    {
+      "id": "ochre:bulb",
+      "name": "Radish",
+      "rgb": 7120698
+    },
+    {
+      "id": "ochre:ripe",
+      "name": "Radish",
+      "rgb": 13576524
+    },
+    {
+      "id": "ochre:ear0",
+      "name": "Barley",
+      "rgb": 9160777
+    },
+    {
+      "id": "ochre:ear1",
+      "name": "Barley",
+      "rgb": 9619276
+    },
+    {
+      "id": "ochre:ear2",
+      "name": "Barley",
+      "rgb": 13157731
+    },
+    {
+      "id": "ochre:ear3",
+      "name": "Barley",
+      "rgb": 16759604
+    },
+    {
+      "id": "ochre:sod",
+      "name": "Sod",
+      "rgb": 9725506
+    },
+    {
+      "id": "ochre:wood_end",
+      "name": "Heartwood",
+      "rgb": 15052392
+    },
+    {
+      "id": "ochre:birch_end",
+      "name": "Heartwood",
+      "rgb": 16110740
+    },
+    {
+      "id": "ochre:stem",
+      "name": "Stem",
+      "rgb": 5412411
+    },
+    {
+      "id": "ochre:petal",
+      "name": "Center",
+      "rgb": 16768608
+    },
+    {
+      "id": "ochre:shell",
+      "name": "Shell",
+      "rgb": 4405334
+    },
+    {
+      "id": "ochre:eye",
+      "name": "Eye",
+      "rgb": 16774362
+    }
+  ],
+  "recipes": [
+    {
+      "output": "ochre:planks",
+      "amount": 4,
+      "boards": 0,
+      "rocks": 0,
+      "shards": 0,
+      "cost": "1 log"
+    },
+    {
+      "output": "ochre:bricks",
+      "amount": 2,
+      "boards": 0,
+      "rocks": 1,
+      "shards": 0,
+      "cost": "1 rock"
+    },
+    {
+      "output": "ochre:wood_pick",
+      "amount": 1,
+      "boards": 3,
+      "rocks": 0,
+      "shards": 0,
+      "cost": "3 boards"
+    },
+    {
+      "output": "ochre:stone_pick",
+      "amount": 1,
+      "boards": 2,
+      "rocks": 3,
+      "shards": 0,
+      "cost": "2 boards + 3 rocks"
+    },
+    {
+      "output": "ochre:shard_pick",
+      "amount": 1,
+      "boards": 2,
+      "rocks": 4,
+      "shards": 2,
+      "cost": "2 boards + 4 rocks + 2 shards"
+    },
+    {
+      "output": "ochre:spade",
+      "amount": 1,
+      "boards": 2,
+      "rocks": 0,
+      "shards": 0,
+      "cost": "2 boards"
+    },
+    {
+      "output": "ochre:axe",
+      "amount": 1,
+      "boards": 2,
+      "rocks": 1,
+      "shards": 0,
+      "cost": "2 boards + 1 rock"
+    },
+    {
+      "output": "ochre:hoe",
+      "amount": 1,
+      "boards": 2,
+      "rocks": 0,
+      "shards": 0,
+      "cost": "2 boards"
+    },
+    {
+      "output": "ochre:stew",
+      "amount": 1,
+      "boards": 0,
+      "rocks": 0,
+      "shards": 0,
+      "cost": "1 radish + 1 barley"
+    }
+  ]
+}

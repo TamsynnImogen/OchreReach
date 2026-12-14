@@ -1,0 +1,9 @@
+/target
+/ochre-reach
+/ochre-reach.new
+
+# Local launchers, saves and captures
+/*.desktop
+*.ochre
+*.ochre.*
+*.ppm
