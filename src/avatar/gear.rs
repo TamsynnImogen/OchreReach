@@ -8,9 +8,9 @@ pub(super) struct Palette {
     pub trim: u32,
 }
 impl Palette {
-    pub fn new(g: &Game) -> Self {
-        let tone = g.outfit.0[1];
-        let dye = g.outfit.0[6];
+    pub fn new(look: [usize; 14]) -> Self {
+        let tone = look[1];
+        let dye = look[6];
         Self {
             skin: [0xffddbc, 0xf0b58c, 0xd99463, 0xb97449, 0x884c36, 0x573329][tone],
             shell: [0x21766e, 0xe58b23, 0xa33344, 0x315486, 0x785494, 0xbd5333][dye],
@@ -140,8 +140,15 @@ impl Armour {
 }
 
 impl Rig<'_> {
-    pub(super) fn arm(&mut self, j: Joint, g: &Game, p: Palette, s: f32, armour: Option<Armour>) {
-        let coat = g.outfit.0[5];
+    pub(super) fn arm(
+        &mut self,
+        j: Joint,
+        look: [usize; 14],
+        p: Palette,
+        s: f32,
+        armour: Option<Armour>,
+    ) {
+        let coat = look[5];
         let leather = if coat == 2 { HIDE } else { p.skin };
         piece!(
             self,
@@ -213,7 +220,7 @@ impl Rig<'_> {
                 0.164,
                 0.061,
                 0.179,
-                if g.outfit.0[8] == 2 { 0xffebbd } else { HIDE }
+                if look[8] == 2 { 0xffebbd } else { HIDE }
             );
             piece!(self, j, 0., -0.199, -0.093, 0.071, 0.042, 0.015, BRASS);
         }
@@ -456,7 +463,7 @@ fn first_person(mesh: &mut Builder, g: &Game, time: f32) {
     let guard = p.guard;
     let bob = stride * (p.phase * 2.).cos() * 0.022 + (time * 2.2).sin() * 0.005;
     let glove = Armour::at(g.dressed()[12]);
-    let palette = Palette::new(g);
+    let palette = Palette::new(g.dressed());
     // Camera space faces -Z. Anchor the hand, then solve the elbow backwards
     // so the grip and cuff track the same swing and guard animation.
     for side in [-1., 1.] {
@@ -473,7 +480,7 @@ fn first_person(mesh: &mut Builder, g: &Game, time: f32) {
         let arm = Q::from_rotation_y(side * (0.38 + guard * 0.24))
             * Q::from_rotation_x(2.2 + 0.31 * guard);
         let elbow = Joint(hand - arm * v3(0., -0.286, 0.009), arm);
-        r.arm(elbow, g, palette, -side, glove);
+        r.arm(elbow, g.outfit.0, palette, -side, glove);
         if main {
             let j = if mat(g.held()).uses > 0 {
                 let rotation = Q::from_rotation_y(0.35)

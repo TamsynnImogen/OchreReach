@@ -758,6 +758,27 @@ impl Ui {
                 255,
             )
         }
+        if let Some(i) = g.resident_target() {
+            let r = &g.residents[i];
+            let verb = if self.pad { "LT" } else { "Right click" };
+            let tip = if g.pack.creative {
+                "Trade in Survival".into()
+            } else {
+                format!("{verb}   /   {}", r.terms())
+            };
+            self.rect(x - 160., y + 28., 320., 60., INK, 235);
+            self.text(
+                x,
+                y + 51.,
+                format!("{}   /   {}", r.name(), r.job()),
+                16.,
+                AMBER,
+                1,
+                0.5,
+            );
+            self.text(x, y + 73., tip, 14., GREEN, 1, 0.5);
+            return;
+        }
         if let Some((i, _)) = g.sheep_target() {
             let a = &g.eco.animals[i];
             let wait = a.fleece_wait();
@@ -873,6 +894,11 @@ impl Ui {
         };
         self.rect(24., ty, 230., 36., INK, 215);
         self.text(36., ty + 23., region.name(), 14., CREAM, 1, 0.);
+        if let Some(site) = crate::sites::nearby(g.pos) {
+            self.rect(24., ty + 38., 230., 33., INK, 222);
+            self.rect(24., ty + 38., 3., 33., AMBER, 255);
+            self.text(36., ty + 60., site.name, 15., AMBER, 1, 0.);
+        }
         self.text(
             242.,
             ty + 23.,

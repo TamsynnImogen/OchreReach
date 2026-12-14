@@ -44,6 +44,26 @@ Each tree species has its own logs and foliage. Close up, the canopy is made of 
 
 [Biome guide](previews/biomes.jpg) · [Forest](previews/canopy.jpg) · [Conifer sprays](previews/subalpine.jpg) · [Fern grotto](previews/grotto.jpg) · [Crystal vaults](previews/quartz.jpg)
 
+## Villages and landmarks
+
+Open **B → Places** to browse the 13 villages and 19 landmarks. On a controller press **X**, click the right stick and move left from Beds. Select **Locate** with **Enter / A** to see coordinates. In Creative, **Visit** with **Space / X** puts you in flight at the entrance. Close the guide with **B**.
+
+![The timber boardwalks and covered well at Reedhaven](previews/reedhaven.jpg)
+
+Try Willow Landing in the cottonwood flats at **X 4, Y 4, Z 100**. Walk north or south along the river to find bridges and other settlements. The HUD shows the site name as you arrive. [Clover Bend](previews/village.jpg), [Ochre Steps](previews/ochre-steps.jpg), [Pinecross](previews/pinecross.jpg) and [Frostwatch](previews/frostwatch.jpg) show how the architecture changes with the terrain.
+
+Each village has a grower, a cook and a mason. They walk through the square during the day and return home at night. Step close and aim at a resident to see their offer. In Survival, use **right click / LT** to make one trade from your backpack. Creative lets you preview the settlement without changing your Survival inventory.
+
+| Resident | Bring | Receive |
+| --- | --- | --- |
+| Grower | 2 radishes | 3 barley seeds |
+| Cook | 3 barley | 1 field stew |
+| Mason | 4 timber boards | 3 bricks |
+
+[Places guide](previews/places.jpg) · [Meeting a villager](previews/villager.jpg) · [Kingfisher Bridge](previews/crossing.jpg) · [Clover Mill](previews/mill.jpg) · [Prism Hall](previews/vault.jpg)
+
+The canyon has a fixed geography. Each land biome has a named settlement, and every biome including the river and five cave regions has a separate landmark. Natural boundaries sometimes pass through a village. These sites appear in existing worlds. Changes you make to blocks and inventory persist. Villagers resume their local routine when you return to town.
+
 ## Creative mode
 
 Press **F4** while playing, in the pack or on the title or pause screen. With a controller press **Start**, **X**, then **A** to resume. The mode button on the title and pause screens also works with the mouse.
@@ -236,6 +256,7 @@ Run these commands from the repository root.
 | `make` | Build with Cargo.lock and install the local ./ochre-reach executable |
 | `make check` | Run the release-mode unit and regression tests |
 | `make smoke` | Build and render a disposable world through Vulkan. Exercise the virtual SDL controller and save a fixture and PPMs in target/captures |
+| `./ochre-reach --sites-test target/sites` | Render villages, the Places guide, a trade, a windmill, a bridge and an underground vault in a disposable world |
 | `./ochre-reach --motion-test target/motion` | Render five lighting comparisons and 36 frames at 24 fps. Check a sheep’s descent and landing in a disposable world |
 | `./ochre-reach --window-test` | Present six frames to a desktop window without reading or writing the live save |
 | `./ochre-reach --verify-save PATH` | Read, re-encode and reload a save in memory. An optional second path writes the re-encoded copy to a new file |
@@ -245,6 +266,7 @@ The ecology test checks 1,575 generated chunks for every soil, clay, deposit and
 ## Project map
 
 - `src/world.rs` contains the signed cubic grid, column and cave generator and sparse edits. Rayon parallelises initial terrain generation. Subsequent streaming prioritises nearby meshes and limits work on distant ones.
+- `src/sites.rs` places structures by cubic chunk before saved edits. `src/sites/residents.rs` handles villagers, daily routes, trading and proximity.
 - `src/climate.rs` classifies surface and cave regions, evaluates local temperatures and finds survey sites. `src/forest.rs` places species across chunk boundaries. `src/mesh/habitat.rs` draws foliage and cave details.
 - `src/avatar.rs` and `src/avatar/gear.rs` build the joint hierarchy, clothing and portrait. `src/fluid.rs` runs the water update queue. `src/garden.rs`, `src/workshop.rs` and `src/ui/extra.rs` handle cultivation, stations, equipment and menus.
 - `src/ecology.rs` and `src/ecology/` handle resource placement, beds, animal behaviour and goods. `src/mesh/nature.rs` builds the 3D models. `src/ui/field.rs` draws the guide. `mods/ochre/ecology.json` sets the gameplay values. Preserve the array order, counts and names because save IDs and special behaviours depend on them.

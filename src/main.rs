@@ -13,6 +13,7 @@ mod mesh;
 mod platform;
 mod render;
 mod save;
+mod sites;
 #[cfg(test)]
 mod tests;
 mod ui;
@@ -119,6 +120,73 @@ fn motion_test(instance: &wgpu::Instance, root: &Path, dir: &Path) -> Result<()>
     println!("PASS ledge descent ({air} airborne frames), recovery and lighting presets");
     Ok(())
 }
+fn sites_test(instance: &wgpu::Instance, root: &Path, dir: &Path) -> Result<()> {
+    fs::create_dir_all(dir)?;
+    let (mut u, font) = Ui::new()?;
+    let mut r = Renderer::new(instance, None, root, &font)?;
+    u.resize(1280, 800);
+    let mut g = Game::default();
+    g.toggle_creative();
+    for (i, name) in [
+        (0, "village"),
+        (1, "reedhaven"),
+        (4, "ochre-steps"),
+        (8, "pinecross"),
+        (12, "frostwatch"),
+        (13, "crossing"),
+        (16, "mill"),
+        (30, "vault"),
+    ] {
+        r.scene = mesh::Scene::new();
+        g.place_action(i, true);
+        let s = sites::SITES[i];
+        ensure!(
+            g.pos.distance(s.p.as_vec3()) < 10.,
+            "No arrival at {}",
+            s.name
+        );
+        u.screen = Play;
+        u.hidden = true;
+        g.eco.clock = 145.;
+        let center = s.p.as_vec3() + v3(0.5, 0., 0.5);
+        if i < 13 {
+            g.pos = center + v3(4., 13., 17.);
+            g.yaw = -0.23;
+            g.pitch = -0.58;
+        } else if i == 13 {
+            g.pos = center + v3(4., 6., 16.);
+            g.yaw = -0.2;
+            g.pitch = -0.38;
+        } else if i == 16 {
+            g.pos = center + v3(5., 3., 14.);
+            g.yaw = -0.36;
+            g.pitch = 0.04;
+        }
+        u.draw(&mut g);
+        r.capture(&mut g, u.size(), &u.batch, &dir.join(format!("{name}.ppm")))?;
+        if i == 0 {
+            u.hidden = false;
+            u.screen = Fieldwork;
+            u.field_tab = 8;
+            g.ttl = 0.;
+            u.draw(&mut g);
+            r.capture(&mut g, u.size(), &u.batch, &dir.join("places.ppm"))?;
+            u.screen = Play;
+            g.toggle_creative();
+            g.pos = center + v3(3., 0.002, 6.35);
+            g.yaw = 0.;
+            g.pitch = -0.24;
+            g.ttl = 0.;
+            g.tick_residents(0.);
+            ensure!(g.resident_target().is_some());
+            u.draw(&mut g);
+            r.capture(&mut g, u.size(), &u.batch, &dir.join("villager.ppm"))?;
+            g.toggle_creative();
+        }
+    }
+    println!("PASS village, villager, field guide and landmark renders");
+    Ok(())
+}
 fn smoke(instance: &wgpu::Instance, root: &Path, dir: &Path) -> Result<()> {
     fs::create_dir_all(dir)?;
     let win = Window::new(true)?;
@@ -133,7 +201,9 @@ fn smoke(instance: &wgpu::Instance, root: &Path, dir: &Path) -> Result<()> {
     };
     shot("title", &mut r, &mut u, &mut g)?;
     platform::verify_controller(&mut controls, &mut u, &mut g)?;
-    println!("PASS virtual controller, crafting, movement, mining, building, shearing, disconnect");
+    println!(
+        "PASS virtual controller, crafting, movement, mining, building, shearing, village travel and trade, disconnect"
+    );
     controls.sound(&mut g);
     let start = i3(17, 9, 2);
     r.scene
@@ -581,6 +651,13 @@ fn run() -> Result<()> {
         return Ok(());
     }
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+    if args.get(1).map(String::as_str) == Some("--sites-test") {
+        return sites_test(
+            &instance,
+            &root,
+            Path::new(args.get(2).context("Provide a capture directory")?),
+        );
+    }
     if args.get(1).map(String::as_str) == Some("--motion-test") {
         return motion_test(
             &instance,

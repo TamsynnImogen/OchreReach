@@ -32,6 +32,9 @@ SDL3 recognises standard gamepads connected before launch or during play. The ga
 | Toggle third person | V | X then click left stick |
 | Workshop | K | X then Back |
 | Field guide | B | X then click right stick |
+| Locate a village or landmark | B → Places, Enter | Field guide → Places, A |
+| Visit a site in Creative | B → Places, Space | Field guide → Places, X |
+| Trade with a villager in Survival | Right click | LT |
 | Open pack | E | X |
 | Move or swap a stack | Drag or click both slots | D-pad then A at each slot |
 | Split / place one | Right click | RB in pack |

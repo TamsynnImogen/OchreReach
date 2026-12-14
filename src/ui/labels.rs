@@ -38,6 +38,41 @@ impl Ui {
                 .then_with(|| score(a.0).total_cmp(&score(b.0)))
         });
         let mut used: Vec<(f32, f32)> = vec![];
+        for i in 0..g.residents.len() {
+            let p = g.residents[i].pos + V::Y * 1.55;
+            let delta = p - eye;
+            let depth = delta.dot(dir);
+            if !(0.45..14.).contains(&depth) || !g.clear(eye, p) {
+                continue;
+            }
+            let r = &g.residents[i];
+            let head = delta + V::Y * 0.48;
+            let k = self.h / (1.37 * head.dot(dir).max(0.1));
+            let x = self.w * 0.5 + head.dot(right) * k;
+            let y = self.h * 0.5 - head.dot(up) * k - 30.;
+            if x < 86.
+                || x > self.w - 86.
+                || y < 75.
+                || y > self.h - 165.
+                || (x < 328. && y < 210.)
+                || used
+                    .iter()
+                    .any(|&(a, b)| (x - a).abs() < 170. && (y - b).abs() < 40.)
+            {
+                continue;
+            }
+            used.push((x, y));
+            self.rect(x - 80., y, 160., 29., INK, 226);
+            self.text(
+                x,
+                y + 19.,
+                format!("{}   /   {}", r.name(), r.job()),
+                14.,
+                AMBER,
+                1,
+                0.5,
+            );
+        }
         for (p, offset, name, hp, max, hostile) in list {
             let delta = p - eye;
             let depth = delta.dot(dir);

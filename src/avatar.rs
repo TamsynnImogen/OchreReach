@@ -147,7 +147,9 @@ impl Game {
             return;
         }
         let h = self.aim();
-        let dist = if let Some((_, surface)) = self.sheep_target() {
+        let dist = if let Some(i) = self.resident_target() {
+            (self.residents[i].pos + V::Y - eye).dot(d).max(0.5)
+        } else if let Some((_, surface)) = self.sheep_target() {
             surface
         } else if let Some(i) = self.target() {
             (self.eco.animals[i].point() - eye).dot(d).max(1.)
@@ -235,6 +237,19 @@ pub fn portrait(dev: &wgpu::Device, g: &Game, time: f32, size: [f32; 2]) -> Opti
     b.upload(dev)
 }
 pub fn model(mesh: &mut Builder, g: &Game, time: f32, preview: Option<[f32; 2]>) {
+    human(mesh, g, time, preview, None);
+}
+pub fn villager(mesh: &mut Builder, g: &Game, time: f32, r: &crate::sites::Resident) {
+    human(mesh, g, time, None, Some(r));
+}
+fn human(
+    mesh: &mut Builder,
+    g: &Game,
+    time: f32,
+    preview: Option<[f32; 2]>,
+    resident: Option<&crate::sites::Resident>,
+) {
+    let look = resident.map_or_else(|| g.dressed(), |r| r.outfit());
     let mut rig = Rig {
         mesh,
         preview,
@@ -255,8 +270,8 @@ pub fn model(mesh: &mut Builder, g: &Game, time: f32, preview: Option<[f32; 2]>)
         chest,
         gloves,
         greaves,
-    ] = g.dressed();
-    let palette = Palette::new(g);
+    ] = look;
+    let palette = Palette::new(look);
     let Palette { skin, shell, trim } = palette;
     let hair = [0x462b25, 0x9c4225, 0xd99a41, 0xceccbe, 0x211d26, 0x632b48][hue];
     let (leather, dark, brass, linen, red) = (0x87482b, 0x402c2a, 0xffb74b, 0xffebbd, 0xc54328);
@@ -264,7 +279,9 @@ pub fn model(mesh: &mut Builder, g: &Game, time: f32, preview: Option<[f32; 2]>)
     let leg = [0x786049, 0x30445a, 0x412b3e][pants];
     let width = if sex == 0 { 0.453 } else { 0.393 };
     let show = preview.is_some();
-    let fall = if show {
+    let fall = if let Some(r) = resident {
+        r.fall
+    } else if show {
         crate::game::Fall::default()
     } else {
         g.pose.fall
@@ -274,12 +291,16 @@ pub fn model(mesh: &mut Builder, g: &Game, time: f32, preview: Option<[f32; 2]>)
     let stride = if show {
         g.pose.walking as i32 as f32
     } else {
-        g.pose.stride * (1. - spread) * (1. - brace)
+        resident.map_or(g.pose.stride, |r| r.stride) * (1. - spread) * (1. - brace)
     };
-    let phase = if show { time * 5. } else { g.pose.phase };
+    let phase = if show {
+        time * 5.
+    } else {
+        resident.map_or(g.pose.phase, |r| r.phase)
+    };
     let step = phase.sin() * stride;
-    let riding = !show && g.eco.riding.is_some();
-    let air = !show && !g.grounded;
+    let riding = resident.is_none() && !show && g.eco.riding.is_some();
+    let air = !show && resident.map_or(!g.grounded, |r| r.fall.down > 0.);
     // Lower the hips as the stance leg reaches forward. Counter-rotate the
     // ankle to keep the sole level through the supporting half of the step.
     let bop = 0.81 * ((step * 0.56).cos() - 1.);
@@ -290,19 +311,19 @@ pub fn model(mesh: &mut Builder, g: &Game, time: f32, preview: Option<[f32; 2]>)
         )
     } else {
         Joint(
-            g.pos
+            resident.map_or(g.pos, |r| r.pos)
                 + V::Y
                     * if riding {
                         0.48 - 0.16 * brace
                     } else {
                         bop - 0.104 * brace
                     },
-            Q::from_rotation_y(PI - g.yaw),
+            Q::from_rotation_y(PI - resident.map_or(g.yaw, |r| r.yaw)),
         )
     };
     // Pull the torso back from the eye so looking straight down reveals the
     // belt and legs without a head or collar covering the crosshair.
-    let lower = g.pose.first() && !show;
+    let lower = resident.is_none() && g.pose.first() && !show;
     let root = if lower {
         root.child(-V::Z * 0.39, Q::IDENTITY)
     } else {
@@ -314,7 +335,11 @@ pub fn model(mesh: &mut Builder, g: &Game, time: f32, preview: Option<[f32; 2]>)
     );
     let head = body.child(
         V::Y * 0.718,
-        Q::from_rotation_x(if show { -0.04 } else { -g.pitch * 0.62 }),
+        Q::from_rotation_x(if show || resident.is_some() {
+            -0.04
+        } else {
+            -g.pitch * 0.62
+        }),
     );
     macro_rules! part {
         ($j:expr,$x:expr,$y:expr,$z:expr,$w:expr,$h:expr,$d:expr,$c:expr) => {
@@ -523,7 +548,7 @@ pub fn model(mesh: &mut Builder, g: &Game, time: f32, preview: Option<[f32; 2]>)
         }
         let mut swing = s * step * 0.54;
         let mut bend = 0.23 + stride * 0.33;
-        if !show {
+        if !show && resident.is_none() {
             if s < 0. {
                 swing -= 0.16 + g.pose.action() * 1.17;
                 bend += 0.12 + g.pose.action() * 0.34;
@@ -547,8 +572,8 @@ pub fn model(mesh: &mut Builder, g: &Game, time: f32, preview: Option<[f32; 2]>)
         if let Some(a) = Armour::at(chest) {
             a.shoulder(&mut rig, shoulder, s)
         }
-        rig.arm(fore, g, palette, s, Armour::at(gloves));
-        if s < 0. && !show {
+        rig.arm(fore, look, palette, s, Armour::at(gloves));
+        if s < 0. && !show && resident.is_none() {
             let hand = fore.child(v3(-0.035, -0.286, 0.066), Q::IDENTITY);
             // Tilt the grip outward so the silhouette clears the right shoulder.
             let rotation = if mat(g.held()).uses > 0 {

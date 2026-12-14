@@ -1166,7 +1166,7 @@ fn mouse_movement_and_biome_controls() {
     ui.click(&mut g, false, false);
     assert!(g.auto_step);
     ui.screen = Fieldwork;
-    ui.mx = ui.w * 0.5 + 375.;
+    ui.mx = ui.w * 0.5 + 300.;
     ui.my = ui.h * 0.5 - 225.;
     ui.click(&mut g, false, false);
     assert_eq!(ui.field_tab, 7);
@@ -1567,4 +1567,138 @@ fn shears_reach_visible_head_and_respect_walls_and_lambs() {
     assert_eq!(g.remaining(SHEARS), mat(SHEARS).uses - 1);
     g.eco.animals[1].kind = 35;
     assert!(g.sheep_target().is_none());
+}
+
+#[test]
+fn village_and_landmark_coverage_with_safe_visits() {
+    use crate::climate::{BIOMES, Biome::River, local};
+    use crate::sites::{Kind::Village, SITES};
+    for region in BIOMES {
+        assert!(
+            SITES.iter().any(|s| s.kind != Village && s.biome == region),
+            "{region:?}"
+        );
+        if region != River && region.band() != "Cave" {
+            assert!(
+                SITES.iter().any(|s| s.kind == Village && s.biome == region),
+                "{region:?}"
+            );
+        }
+    }
+    let mut g = Game::default();
+    g.toggle_creative();
+    for (i, s) in SITES.iter().enumerate() {
+        assert_eq!(local(s.p, 0).0, s.biome, "{}", s.name);
+        g.place_action(i, true);
+        assert!(
+            g.pos.distance(s.p.as_vec3()) < 10. && g.flying && !g.blocked(g.pos),
+            "{} {}",
+            s.name,
+            g.message
+        );
+        assert!(solid(g.world.at(g.feet() - I::Y)));
+        if s.kind == Village {
+            assert_eq!(g.residents.len(), 3, "{}", s.name);
+            for r in &g.residents {
+                assert_eq!(r.town.p, s.p);
+                assert!(crate::avatar::Outfit(r.outfit()).valid());
+            }
+            for d in [-I::X, I::X, -I::Z] {
+                let door = s.p + d * 5;
+                assert_eq!(g.world.at(door), AIR);
+                assert_eq!(g.world.at(door + I::Y), AIR);
+                assert_eq!(g.world.at(door - I::Y), PLANKS);
+            }
+        }
+    }
+}
+#[test]
+fn resident_trade_uses_real_inventory_and_requires_line_of_sight() {
+    let mut g = Game::default();
+    let center = crate::sites::SITES[0].p.as_vec3() + v3(0.5, 0., 0.5);
+    g.pos = center + v3(3., 0., 6.4);
+    g.yaw = 0.;
+    g.pitch = -0.28;
+    g.tick_residents(0.);
+    assert_eq!(g.resident_target(), Some(1));
+    let before = g.quantity(STEW);
+    g.interact(Hit::default());
+    assert_eq!(g.quantity(STEW), before);
+    g.give(BARLEY, 3);
+    let wall = cell(g.pos - V::Z + V::Y);
+    g.world.set(wall, BRICKS);
+    assert_eq!(g.resident_target(), None);
+    g.world.set(wall, AIR);
+    g.toggle_creative();
+    g.interact(Hit::default());
+    assert_eq!(g.quantity(BARLEY), 3);
+    g.toggle_creative();
+    g.interact(Hit::default());
+    assert_eq!(g.quantity(BARLEY), 0);
+    assert_eq!(g.quantity(STEW), before + 1);
+    assert!(g.layout_valid());
+    let mut copy = save::decode(&save::encode(&g)).unwrap();
+    copy.tick_residents(0.);
+    assert_eq!(copy.residents.len(), 3);
+    assert_eq!(copy.quantity(STEW), before + 1);
+}
+
+#[test]
+fn villager_paths_and_edits_survive_reloading_across_cubes() {
+    let mut g = Game::default();
+    let town = crate::sites::SITES[0].p;
+    g.pos = town.as_vec3() + V::Y * 10.;
+    g.tick_residents(0.);
+    let start = g.residents[0].pos;
+    g.world.set(town + i3(-5, 0, 4), BRICKS);
+    for _ in 0..720 {
+        g.tick_residents(1. / 120.);
+    }
+    assert!(g.residents[0].pos.x < start.x + 0.3);
+    g.world.set(town + i3(-5, 0, 4), AIR);
+    g.eco.clock = 480.;
+    for _ in 0..2400 {
+        g.tick_residents(1. / 120.);
+    }
+    for r in &g.residents {
+        assert!(
+            r.pos.distance(town.as_vec3()) > 6.,
+            "{} did not get home {:?}",
+            r.name(),
+            r.pos
+        );
+    }
+    let left = town + i3(-11, 0, 0);
+    let right = town + i3(11, 0, 0);
+    assert_ne!(cube(left), cube(right));
+    assert_eq!(g.world.at(left), BRICKS);
+    g.world.set(left, AIR);
+    g.world.set(right, PLANKS);
+    let mut copy = save::decode(&save::encode(&g)).unwrap();
+    assert_eq!(copy.world.at(right), PLANKS);
+    assert_eq!(copy.world.at(left), AIR);
+    assert_eq!(copy.world.at(town + I::Y * 4), CLAY);
+}
+
+#[test]
+fn places_tab_mouse_locate_and_visit() {
+    let (mut u, _) = crate::ui::Ui::new().unwrap();
+    let mut g = Game::default();
+    u.screen = crate::ui::Screen::Fieldwork;
+    u.mx = u.w * 0.5 + 397.;
+    u.my = u.h * 0.5 - 225.;
+    u.click(&mut g, false, false);
+    assert_eq!(u.field_tab, 8);
+    let start = g.pos;
+    u.mx = u.w * 0.5 + 80.;
+    u.my = u.h * 0.5 + 222.;
+    u.click(&mut g, false, false);
+    assert!(g.message.contains("Clover Bend"));
+    u.mx += 223.;
+    u.click(&mut g, false, false);
+    assert_eq!(g.pos, start);
+    g.toggle_creative();
+    u.click(&mut g, false, false);
+    assert_eq!(g.residents.len(), 3);
+    assert_eq!(crate::sites::nearby(g.pos).unwrap().name, "Clover Bend");
 }

@@ -491,6 +491,11 @@ impl<'a> Controls<'a> {
         }
     }
     fn use_item(&mut self, g: &mut Game, u: &mut Ui) {
+        if let Some(i) = g.resident_target() {
+            self.repeat = false;
+            g.trade(i);
+            return;
+        }
         let h = g.aim();
         if matches!(h.id, HEARTH | FOUNDRY | STAKES | LAVA) && g.sheep_target().is_none() {
             u.tab = match h.id {
@@ -885,6 +890,32 @@ pub fn verify_controller(c: &mut Controls, u: &mut Ui, g: &mut Game) -> Result<(
             c.pump(&mut pen, u);
             ensure!(u.screen == Play && pen.eco.count("Wool") == wool);
         }
+        // The Places tab is accessible from either end of the field guide.
+        u.field_tab = 0;
+        press!(WEST);
+        press!(RIGHT_STICK);
+        press!(DPAD_LEFT);
+        ensure!(u.screen == Fieldwork && u.field_tab == 8);
+        let from = g.pos;
+        press!(SOUTH);
+        ensure!(g.message.contains("Clover Bend") && g.pos == from);
+        g.toggle_creative();
+        press!(WEST);
+        ensure!(g.residents.len() == 3 && g.pos.distance(from) > 50.);
+        press!(EAST);
+        g.toggle_creative();
+        g.pos = g.residents[1].pos + V::Z * 2.4;
+        g.pitch = -0.29;
+        g.yaw = 0.;
+        g.give(BARLEY, 3);
+        let meals = g.quantity(STEW);
+        c.simulate(g, u, 0.01);
+        axis!(LEFT_TRIGGER, 32767);
+        c.simulate(g, u, 0.01);
+        ensure!(g.quantity(STEW) == meals + 1, "LT failed to trade");
+        g.home();
+        g.tick_residents(0.);
+        ensure!(g.residents.is_empty());
         ensure!(SDL_DetachVirtualJoystick(id));
         pump!();
         SDL_CloseJoystick(joy);

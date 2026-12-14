@@ -54,6 +54,7 @@ mod debris;
 mod motion;
 pub use motion::{Fall, GRAVITY, TERMINAL};
 pub struct Game {
+    pub residents: Vec<crate::sites::Resident>,
     pub chips: Vec<debris::Chip>,
     pub world: World,
     pub eco: crate::ecology::Ecology,
@@ -130,6 +131,7 @@ impl Default for Game {
             bag[b] = n;
         }
         let mut g = Self {
+            residents: vec![],
             pack: Default::default(),
             world: World::default(),
             eco: Default::default(),
@@ -374,6 +376,7 @@ impl Game {
             + if input.climb || swimming { 0.037 } else { 0. };
         self.survive(dt, cost);
         self.ecology_tick(dt);
+        self.tick_residents(dt);
         self.irrigation(dt);
         self.grow(dt);
         self.production(dt);
@@ -598,6 +601,10 @@ impl Game {
         self.sounds.push(2);
     }
     pub fn interact(&mut self, h: Hit) {
+        if let Some(i) = self.resident_target() {
+            self.trade(i);
+            return;
+        }
         if self.shear() {
             return;
         }
@@ -874,6 +881,11 @@ impl Game {
         if self.guarding {
             self.progress = 0.;
             return false;
+        }
+        if self.resident_target().is_some() {
+            self.progress = 0.;
+            self.note("Use right click or LT to talk");
+            return true;
         }
         if self.shear() {
             return true;

@@ -1,7 +1,7 @@
 use super::*;
 use crate::workshop::Outcome;
-pub const TABS: [&str; 8] = [
-    "Beds", "Crops", "Harvest", "Flowers", "Geology", "Animals", "Goods", "Biomes",
+pub const TABS: [&str; 9] = [
+    "Beds", "Crops", "Harvest", "Flowers", "Geology", "Animals", "Goods", "Biomes", "Places",
 ];
 pub const BED_ACTIONS: [&str; 7] = [
     "Use water pail",
@@ -222,6 +222,10 @@ impl Game {
             }
             7 => {
                 self.survey_action(i, alt);
+                return;
+            }
+            8 => {
+                self.place_action(i, alt);
                 return;
             }
             _ => self.use_good(i, alt),

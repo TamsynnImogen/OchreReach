@@ -405,6 +405,9 @@ impl Builder {
 pub fn creatures(dev: &wgpu::Device, g: &Game, time: f32) -> Option<Mesh> {
     let mut b = Builder::default();
     b.wildlife(g, time);
+    for r in &g.residents {
+        crate::avatar::villager(&mut b, g, time, r);
+    }
     b.breaking(g);
     if g.pose.visible || (g.pose.first() && !g.pose.hide_hands && g.pitch < -0.32) {
         crate::avatar::model(&mut b, g, time, None);

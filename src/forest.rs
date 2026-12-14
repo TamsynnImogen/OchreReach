@@ -132,6 +132,10 @@ pub fn grow(o: I, data: &mut Voxels) {
             {
                 continue;
             }
+            // Suppress the entire tree across all chunks if its root is on a building site.
+            if crate::sites::reserved(x, z) {
+                continue;
+            }
             let s = &TREES[k];
             let h = s.height + (rnd(i, j, 710) * 4.) as i32;
             let lean = if s.habit == Windblown {

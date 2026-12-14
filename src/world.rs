@@ -278,7 +278,9 @@ fn legacy_trees(o: I, data: &mut Voxels) {
     }
 }
 pub fn generate(key: I) -> Box<Voxels> {
-    layers(key, true)
+    let mut data = layers(key, true);
+    crate::sites::apply(key, &mut data);
+    data
 }
 fn layers(key: I, ecology: bool) -> Box<Voxels> {
     let o = key * 16;

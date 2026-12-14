@@ -12,6 +12,7 @@ impl Ui {
             50,
             g.eco.products.len().max(1),
             crate::climate::BIOMES.len(),
+            crate::sites::SITES.len(),
         ][self.field_tab]
     }
     pub fn field_change(&mut self, g: &mut Game, tab: i32, row: i32) {
@@ -33,7 +34,7 @@ impl Ui {
             return 1;
         }
         for i in 0..TABS.len() {
-            if self.hover(l + 28. + i as f32 * 112., t + 82., 105., 41.) {
+            if self.hover(l + 28. + i as f32 * 99., t + 82., 96., 41.) {
                 self.field_tab = i;
                 self.focus = 0;
                 g.ttl = 0.;
@@ -61,7 +62,8 @@ impl Ui {
                 && (i == 0
                     || matches!(self.field_tab, 1..=4 | 6)
                     || (g.pack.creative
-                        && (self.field_tab == 7 || (self.field_tab == 5 && self.focus >= 4))))
+                        && (matches!(self.field_tab, 7 | 8)
+                            || (self.field_tab == 5 && self.focus >= 4))))
             {
                 g.field_action(self.field_tab, self.focus, i == 1)
             }
@@ -137,6 +139,18 @@ impl Ui {
                     },
                 )
             }
+            8 => {
+                let site = crate::sites::SITES[i];
+                (
+                    site.name.into(),
+                    site.kind.label().into(),
+                    if site.kind == crate::sites::Kind::Village {
+                        GREEN
+                    } else {
+                        AMBER
+                    },
+                )
+            }
             _ => e
                 .products
                 .iter()
@@ -186,9 +200,9 @@ impl Ui {
         );
         for (n, s) in TABS.iter().enumerate() {
             self.button(
-                l + 28. + n as f32 * 112.,
+                l + 28. + n as f32 * 99.,
                 t + 82.,
-                105.,
+                96.,
                 41.,
                 s,
                 n == self.field_tab,
@@ -544,6 +558,39 @@ impl Ui {
                         "Visit moves you there in flight. Close to explore."
                     } else {
                         "Creative mode also allows travel to survey sites."
+                    },
+                ];
+            }
+            8 => {
+                let site = crate::sites::SITES[i];
+                let v = site.p;
+                info.push(("Biome", site.biome.name().into()));
+                info.push(("Site", site.kind.label().into()));
+                info.push(("Coordinates", format!("X {}   Y {}   Z {}", v.x, v.y, v.z)));
+                info.push((
+                    "Distance",
+                    format!("{:.0} blocks", g.pos.distance(v.as_vec3())),
+                ));
+                let town = site.kind == crate::sites::Kind::Village;
+                if town {
+                    info.push(("Grower", "2 radishes for 3 barley seeds".into()));
+                    info.push(("Cook", "3 barley for 1 stew".into()));
+                    info.push(("Mason", "4 boards for 3 bricks".into()));
+                }
+                primary = "Locate";
+                if g.pack.creative {
+                    alt = "Visit";
+                }
+                hints = [
+                    if town {
+                        "Meet villagers in the square or at home."
+                    } else {
+                        "Explore the site and gather its materials."
+                    },
+                    if g.pack.creative {
+                        "Visit moves you to an open approach."
+                    } else {
+                        "Locate shows coordinates while you travel."
                     },
                 ];
             }
